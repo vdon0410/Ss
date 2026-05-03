@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spam Login - Hướng dẫn</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p {
+            color: #aaa;
+            font-size: 16px;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .section h2 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        .section p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .endpoint {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 10px 10px 0;
+        }
+        .endpoint h3 {
+            color: #00ff88;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .endpoint code {
+            display: block;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            word-break: break-all;
+            color: #ffeb3b;
+            margin-top: 5px;
+        }
+        .endpoint p {
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 35px;
+            height: 35px;
+            min-width: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin-right: 15px;
+        }
+        .step-content h3 {
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+        .step-content p {
+            color: #aaa;
+            line-height: 1.5;
+        }
+        .warning {
+            background: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin: 15px 0;
+        }
+        .warning p {
+            color: #ffb74d;
+        }
+        .success {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin: 15px 0;
+        }
+        .success p {
+            color: #00ff88;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .badge.green { background: rgba(0, 255, 136, 0.2); color: #00ff88; }
+        .badge.blue { background: rgba(102, 126, 234, 0.2); color: #667eea; }
+        .badge.red { background: rgba(255, 71, 87, 0.2); color: #ff4757; }
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #ffeb3b;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #667eea, transparent);
+            margin: 20px 0;
+        }
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        a:hover {
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 SPAM LOGIN API</h1>
+            <p>Hướng dẫn sử dụng chi tiết</p>
+        </div>
+
+        <!-- Tổng quan -->
+        <div class="section">
+            <h2>📖 Tổng quan</h2>
+            <p>
+                API spam login tự động gửi packet đến server game mỗi <strong>5 giây</strong>.
+                Kết quả được gửi qua Telegram về bot của bạn.
+            </p>
+            <div class="success">
+                <p>✅ Gửi packet mỗi 5s | ✅ Chạy background | ✅ Telegram thông báo | ✅ Dễ dùng</p>
+            </div>
+        </div>
+
+        <!-- Deploy -->
+        <div class="section">
+            <h2>🚀 Deploy lên Vercel</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Push code lên GitHub</h3>
+                    <p>Tạo repository mới, push toàn bộ code lên</p>
+                    <code>git init && git add . && git commit -m "Spam API" && git push origin main</code>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Import vào Vercel</h3>
+                    <p>Vào <a href="https://vercel.com" target="_blank">vercel.com</a> → New Project → Import repo → Deploy</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Lấy domain</h3>
+                    <p>Sau khi deploy xong, bạn sẽ có domain dạng: <code>your-project.vercel.app</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Endpoints -->
+        <div class="section">
+            <h2>🔌 Endpoints</h2>
+
+            <div class="endpoint">
+                <h3>🚀 BẮT ĐẦU SPAM</h3>
+                <p>Mở URL này trong trình duyệt để bắt đầu spam:</p>
+                <code>https://your-domain.vercel.app/spamlog?access=TOKEN_CUA_BAN</code>
+                <p>⚡ Tự động chạy background, không cần giữ tab mở</p>
+            </div>
+
+            <div class="endpoint">
+                <h3>🛑 DỪNG SPAM</h3>
+                <p>Mở URL này để dừng task đang chạy:</p>
+                <code>https://your-domain.vercel.app/stop?access=TOKEN_CUA_BAN</code>
+                <p>⚡ Trả về kết quả cuối cùng</p>
+            </div>
+
+            <div class="endpoint">
+                <h3>📊 KIỂM TRA TRẠNG THÁI</h3>
+                <p>Xem đã gửi bao nhiêu packets:</p>
+                <code>https://your-domain.vercel.app/status?access=TOKEN_CUA_BAN</code>
+                <p>⚡ Trả về số packet đã gửi, thời gian chạy</p>
+            </div>
+        </div>
+
+        <!-- Cách dùng -->
+        <div class="section">
+            <h2>💡 Cách dùng</h2>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Lấy Access Token</h3>
+                    <p>Token có dạng: <code>100067xxxxxxxxxxxx</code></p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Mở Chrome, dán URL</h3>
+                    <code>https://your-domain.vercel.app/spamlog?access=100067xxxxx</code>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Chờ kết quả Telegram</h3>
+                    <p>Bot sẽ gửi thông báo về <strong>6960722772</strong> mỗi 30 giây</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Dừng khi muốn</h3>
+                    <code>https://your-domain.vercel.app/stop?access=100067xxxxx</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kết quả -->
+        <div class="section">
+            <h2>📊 Kết quả nhận được</h2>
+            <p>Bot Telegram sẽ gửi:</p>
+            <div class="endpoint">
+                <h3>🚀 Khi bắt đầu</h3>
+                <code>
+                    🚀 BẮT ĐẦU SPAM!<br>
+                    👤 Open ID: xxx<br>
+                    🎯 Target: x.x.x.x:1234<br>
+                    ⚡ Gửi mỗi 5s<br>
+                    🕐 Start: 12:00:00
+                </code>
+            </div>
+            <div class="endpoint">
+                <h3>📊 Progress (mỗi 30s)</h3>
+                <code>
+                    📊 Progress<br>
+                    ✅ Sent: 6<br>
+                    ❌ Errors: 0<br>
+                    ⏱️ Time: 30s
+                </code>
+            </div>
+            <div class="endpoint">
+                <h3>🏁 Khi dừng/hoàn thành</h3>
+                <code>
+                    🏁 HOÀN THÀNH!<br>
+                    👤 Open ID: xxx<br>
+                    ✅ Sent: 24<br>
+                    ❌ Errors: 1<br>
+                    ⏱️ Duration: 125s<br>
+                    🌐 IP: x.x.x.x
+                </code>
+            </div>
+        </div>
+
+        <!-- Cảnh báo -->
+        <div class="section">
+            <h2>⚠️ Lưu ý quan trọng</h2>
+            
+            <div class="warning">
+                <p>⚠️ <strong>Vercel Free Plan:</strong> Serverless timeout ~10-30s, có thể bị cut giữa chừng</p>
+            </div>
+            
+            <div class="warning">
+                <p>⚠️ <strong>Giải pháp:</strong> Dùng Render/Railway (free, timeout lâu hơn) hoặc chạy termux</p>
+            </div>
+
+            <div class="success">
+                <p>✅ <strong>Khuyên dùng:</strong> Deploy lên <a href="https://render.com" target="_blank">Render.com</a> hoặc <a href="https://railway.app" target="_blank">Railway.app</a> để chạy ổn định</p>
+            </div>
+
+            <div class="divider"></div>
+
+            <p><strong>Các vấn đề thường gặp:</strong></p>
+            <p>• <code>503 Server bảo trì</code> → Chờ và thử lại sau</p>
+            <p>• <code>Token không hợp lệ</code> → Kiểm tra lại token</p>
+            <p>• <code>Timeout</code> → Kiểm tra kết nối mạng</p>
+            <p>• <code>Không lấy được IP</code> → Server có thể đã chặn</p>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="section">
+            <h2>🔗 Bookmark nhanh</h2>
+            <p>Thêm vào bookmark Chrome để dùng nhanh:</p>
+            <div class="endpoint">
+                <h3>📌 Bookmark bắt đầu</h3>
+                <code>https://your-domain.vercel.app/spamlog?access=TOKEN</code>
+            </div>
+            <div class="endpoint">
+                <h3>📌 Bookmark dừng</h3>
+                <code>https://your-domain.vercel.app/stop?access=TOKEN</code>
+            </div>
+            <p>Mở bookmark → Enter → Xong!</p>
+        </div>
+
+        <div class="section" style="text-align: center; margin-top: 30px;">
+            <p style="color: #666;">MV SHINN - VERSION 2026</p>
+        </div>
+    </div>
+</body>
+</html>

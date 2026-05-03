@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spam Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-shadow: 0 0 20px rgba(100, 100, 255, 0.5);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #startBtn {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+        }
+        #startBtn:hover:not(:disabled) {
+            box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+        }
+        #stopBtn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        #stopBtn:hover:not(:disabled) {
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+        .status-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            display: none;
+        }
+        .status-box.show { display: block; }
+        .status-box.running { border-left: 4px solid #00b894; }
+        .status-box.stopped { border-left: 4px solid #e74c3c; }
+        .status-box.error { border-left: 4px solid #ff4757; }
+        .status-box h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .status-box p {
+            margin: 5px 0;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 1.5s infinite;
+        }
+        .status-indicator.running { background: #00b894; }
+        .status-indicator.stopped { background: #e74c3c; animation: none; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .loading {
+            text-align: center;
+            color: #667eea;
+            margin-top: 20px;
+            display: none;
+        }
+        .loading.show { display: block; }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 10px auto;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Spam Login</h1>
+
+        <div class="form-group">
+            <label>API URL</label>
+            <input type="text" id="apiUrl" placeholder="https://your-domain.vercel.app" required>
+        </div>
+
+        <div class="form-group">
+            <label>Access Token</label>
+            <input type="text" id="token" placeholder="100067xxxxxxxxxxxx" required>
+        </div>
+
+        <div class="btn-group">
+            <button id="startBtn">🚀 START</button>
+            <button id="stopBtn" disabled>🛑 STOP</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Đang xử lý...</p>
+        </div>
+
+        <div class="status-box" id="statusBox">
+            <h3 id="statusTitle"><span class="status-indicator"></span><span id="statusText"></span></h3>
+            <div id="statusContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ⚙️ CAU HINH - Thay URL nay bang ngrok URL cua ban
+        const DEFAULT_API_URL = 'https://your-ngrok-url.ngrok.io';
+
+        const apiUrlInput = document.getElementById('apiUrl');
+        const tokenInput = document.getElementById('token');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const loading = document.getElementById('loading');
+        const statusBox = document.getElementById('statusBox');
+        const statusTitle = document.getElementById('statusTitle');
+        const statusText = document.getElementById('statusText');
+        const statusContent = document.getElementById('statusContent');
+
+        let statusInterval = null;
+
+        // Set default URL
+        apiUrlInput.value = DEFAULT_API_URL;
+
+        startBtn.addEventListener('click', async () => {
+            const baseUrl = apiUrlInput.value.trim().replace(/\/+$/, '');
+            const token = tokenInput.value.trim();
+
+            if (!baseUrl || !token) {
+                alert('Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+
+            // Reset UI
+            statusBox.classList.remove('show', 'running', 'stopped', 'error');
+            loading.classList.add('show');
+            startBtn.disabled = true;
+            stopBtn.disabled = true;
+
+            try {
+                // Gọi API start spam
+                const response = await fetch(`${baseUrl}/spamlog?access=${encodeURIComponent(token)}`);
+                const data = await response.json();
+
+                loading.classList.remove('show');
+
+                if (response.ok && (data.status === 'started' || data.status === 'already_running')) {
+                    // Hiển thị trạng thái running
+                    statusBox.classList.add('show', 'running');
+                    statusText.textContent = 'ĐANG SPAM';
+                    statusTitle.querySelector('.status-indicator').className = 'status-indicator running';
+                    updateStatusContent(data);
+
+                    // Cho phép ấn Stop
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+
+                    // Poll status mỗi 2 giây
+                    statusInterval = setInterval(() => checkStatus(baseUrl, token), 2000);
+                } else {
+                    statusBox.classList.add('show', 'error');
+                    statusText.textContent = 'LỖI';
+                    statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                    statusContent.innerHTML = `<p>${data.error || 'Có lỗi xảy ra'}</p>`;
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                statusBox.classList.add('show', 'error');
+                statusText.textContent = 'LỖI KẾT NỐI';
+                statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                statusContent.innerHTML = `<p>${error.message}</p>`;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        });
+
+        stopBtn.addEventListener('click', async () => {
+            const baseUrl = apiUrlInput.value.trim().replace(/\/+$/, '');
+            const token = tokenInput.value.trim();
+
+            stopBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${baseUrl}/stop?access=${encodeURIComponent(token)}`);
+                const data = await response.json();
+
+                if (response.ok && data.status === 'stopped') {
+                    // Dừng poll
+                    if (statusInterval) {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                    }
+
+                    statusBox.classList.remove('running');
+                    statusBox.classList.add('stopped');
+                    statusText.textContent = 'ĐÃ DỪNG';
+                    statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                    
+                    updateStatusContent(data);
+
+                    // Cho phép ấn Start lại
+                    startBtn.disabled = false;
+                } else {
+                    statusBox.classList.add('error');
+                    statusText.textContent = 'LỖI KHI DỪNG';
+                    statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                    statusContent.innerHTML = `<p>${data.error || 'Có lỗi xảy ra'}</p>`;
+                    stopBtn.disabled = false;
+                }
+            } catch (error) {
+                statusBox.classList.add('error');
+                statusText.textContent = 'LỖI KẾT NỐI';
+                statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                statusContent.innerHTML = `<p>${error.message}</p>`;
+                stopBtn.disabled = false;
+            }
+        });
+
+        async function checkStatus(baseUrl, token) {
+            try {
+                const response = await fetch(`${baseUrl}/status?access=${encodeURIComponent(token)}`);
+                const data = await response.json();
+
+                if (response.ok && data.status === 'running') {
+                    updateStatusContent(data);
+                } else {
+                    // Task đã dừng
+                    if (statusInterval) {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                    }
+                    statusBox.classList.remove('running');
+                    statusBox.classList.add('stopped');
+                    statusText.textContent = 'ĐÃ DỪNG';
+                    statusTitle.querySelector('.status-indicator').className = 'status-indicator stopped';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                }
+            } catch (error) {
+                console.error('Lỗi check status:', error);
+            }
+        }
+
+        function updateStatusContent(data) {
+            statusContent.innerHTML = `
+                <p><b>Packets đã gửi:</b> <span style="color: #00b894; font-size: 18px;">${data.sent || 0}</span></p>
+                <p><b>Lỗi:</b> ${data.errors || 0}</p>
+                <p><b>Thời gian:</b> ${data.duration || 0}s</p>
+                ${data.ip ? `<p><b>Target:</b> ${data.ip}:${data.port}</p>` : ''}
+            `;
+        }
+    </script>
+</body>
+</html>
